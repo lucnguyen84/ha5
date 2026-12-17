@@ -65,6 +65,31 @@ function save(){try{localStorage.setItem(key,JSON.stringify(state));$('saving').
 function button(text,fn,cls=''){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b}
 function go(i){state.at=i;state.done=false;render();if(innerWidth<761)window.scrollTo(0,0)}
 function choose(i){let id=state.ids[state.at];if(state.done||id in state.answers)return;state.answers[id]=i;render();if($('nav').getBoundingClientRect().bottom>innerHeight)$('nav').scrollIntoView({block:'end'})}
+// Reuse decoded images when grading or switching questions.
+const pictures=new Map();
+function picture(src,priority){
+  let img=pictures.get(src);
+  if(!img){
+    img=new Image();
+    img.fetchPriority=priority;
+    img.onerror=()=>{
+      img.onerror=null;
+      img.src=src;
+    };
+    img.src=src.replace('images/','webp/').replace('.png','.webp');
+    pictures.set(src,img);
+  }
+  img.fetchPriority=priority;
+  return img;
+}
+function warmPictures(ids,at){
+  const upcoming=ids.slice(at+1,at+(navigator.connection?.saveData?2:4));
+  for(const id of upcoming){
+    for(const src of all[id].a){
+      if(!pictures.has(src))picture(src,'low').decode().catch(()=>{});
+    }
+  }
+}
 function render(){
 let {ids,answers,at,done,retry}=state,id=ids[at],q=all[id],pick=answers[id],total=ids.length,answered=ids.filter(x=>x in answers),bad=answered.filter(x=>answers[x]!==all[x].key),right=answered.length-bad.length,complete=answered.length===total;
 $('mode').textContent=retry?'LUYỆN LẠI CÂU SAI':'LISTENING · PART '+part;
@@ -109,11 +134,12 @@ if(part===3){
  orders[id].forEach((i,slot)=>{
   const b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');
   const badge=document.createElement('i');badge.textContent=letters[slot];b.append(badge);
-  if(part===1){const img=new Image();img.alt='Tranh '+letters[slot];img.src=q.a[i];b.append(img)}
+  if(part===1){const img=picture(q.a[i],'high');img.alt='Tranh '+letters[slot];b.append(img)}
   else b.append(q.a[i]);
   b.disabled=pick!=null;choices.append(b)
  });
 }
+if(part===1&&!done)warmPictures(ids,at);
 $('feedback').className=pick==null?'':pick===q.key?'yes':'no';
 $('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+(part===3?q.key:letters[orders[id].indexOf(q.key)])+'.';
 $('prev').disabled=at===0;$('prev').onclick=()=>go(at-1);
