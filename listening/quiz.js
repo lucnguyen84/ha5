@@ -1,9 +1,4 @@
 const $=id=>document.getElementById(id),letters='ABC',key='ha5-listening-'+part;
-$('audioFile').onchange=event=>{
- const file=event.target.files[0];if(!file)return;
- const player=$('player');if(player.src)URL.revokeObjectURL(player.src);
- player.src=URL.createObjectURL(file);player.hidden=false;
-};
 let state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
 // Keep saved answers in source order. Only the displayed positions change.
@@ -93,5 +88,5 @@ $('report').textContent='Bạn trả lời đúng '+Math.round(right/total*100)+
 $('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleAnswers();go(0)};
 $('review').onclick=()=>go(0);save()}
 $('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};shuffleAnswers();go(0)}};
-document.onkeydown=e=>{if(e.target.closest("input,audio"))return;if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(part!==3&&n>=0)choose(orders[state.ids[state.at]][n]);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
+document.onkeydown=e=>{if(e.target.closest("input"))return;if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(part!==3&&n>=0)choose(orders[state.ids[state.at]][n]);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
 render()
