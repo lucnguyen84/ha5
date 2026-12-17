@@ -40,26 +40,21 @@ function restoreProgress(){
 }
 restoreProgress();
 function shuffleQuestions(){
-  // Keep completed slots in place and shuffle pending questions within their test.
-  const groups=new Map();
+  // Full quizzes share one pool across all four source tests.
+  const slots=[];
   state.ids.forEach((id,pos)=>{
-    if(id in state.answers)return;
-    const test=all[id].test;
-    if(!groups.has(test))groups.set(test,[]);
-    groups.get(test).push(pos);
+    if(!(id in state.answers))slots.push(pos);
   });
-  for(const slots of groups.values()){
-    if(slots.length<2)continue;
-    const anchor=slots.includes(state.at)?state.at:slots[0];
-    const before=state.ids[anchor];
-    for(let i=slots.length-1;i>0;i--){
-      const a=slots[i],b=slots[Math.floor(Math.random()*(i+1))];
-      [state.ids[a],state.ids[b]]=[state.ids[b],state.ids[a]];
-    }
-    if(state.ids[anchor]===before){
-      const other=slots.find(pos=>pos!==anchor);
-      [state.ids[anchor],state.ids[other]]=[state.ids[other],before];
-    }
+  if(slots.length<2)return;
+  const anchor=slots.includes(state.at)?state.at:slots[0];
+  const before=state.ids[anchor];
+  for(let i=slots.length-1;i>0;i--){
+    const a=slots[i],b=slots[Math.floor(Math.random()*(i+1))];
+    [state.ids[a],state.ids[b]]=[state.ids[b],state.ids[a]];
+  }
+  if(state.ids[anchor]===before){
+    const other=slots.find(pos=>pos!==anchor);
+    [state.ids[anchor],state.ids[other]]=[state.ids[other],before];
   }
 }
 
@@ -93,7 +88,7 @@ function go(i){state.at=i;state.done=false;render();if(innerWidth<761)window.scr
 function choose(i){let id=state.ids[state.at];if(state.done||id in state.answers)return;state.answers[id]=i;render()}
 function render(){
 let {ids,answers,at,done,retry}=state,id=ids[at],q=all[id],pick=answers[id],total=ids.length,answered=ids.filter(x=>x in answers),bad=answered.filter(x=>answers[x]!==all[x].key),right=answered.length-bad.length,complete=answered.length===total;
-$('mode').textContent=retry?'LUYỆN LẠI CÂU SAI':'TRẮC NGHIỆM';
+$('mode').textContent=retry?'LUYỆN LẠI CÂU SAI':'TRỘN ĐỀ 1–4';
 $('stats').textContent='Đã làm '+answered.length+' / '+total;
 $('score').textContent=right+' đúng  ·  '+bad.length+' sai  ·  '+(total-answered.length)+' chưa làm';
 $('bar').max=total;$('bar').value=answered.length;
@@ -102,7 +97,7 @@ $('layout').className=q.read&&!done?'reading':'';
 let p=$('passage');p.hidden=!q.read||done;
 if(q.read&&p.dataset.tag!==q.test+q.read[0]){
 p.dataset.tag=q.test+q.read[0];p.replaceChildren();q.read.forEach((s,i)=>{let el=document.createElement(i?'p':'small');el.textContent=s;p.append(el)});p.scrollTop=0}
-$('label').textContent='ĐỀ '+q.test+'  /  CÂU '+q.num;
+$('label').textContent='ĐỀ GỐC '+q.test+'  /  CÂU '+q.num;
 $('position').textContent=(at+1)+' / '+total;
 $('question').textContent=q.q;$('choices').replaceChildren();
 orders[id].forEach((i,slot)=>{const a=q.a[i];let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[slot];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
