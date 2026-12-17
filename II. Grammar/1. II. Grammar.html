@@ -26,10 +26,47 @@
 <script>
 const all=[{"test": 1, "num": 1, "q": "Who _________ this morning? ~ John did. He talked about our team project at school.", "a": ["called you", "did call you", "did you call", "you called"], "key": 0, "read": null}, {"test": 1, "num": 2, "q": "We haven't thought about making plans for the weekend, so we _______ in.", "a": ["stay", "are going to stay", "will probably stay", "are staying"], "key": 2, "read": null}, {"test": 1, "num": 3, "q": "When I decided to quit my job, my wife _______ me up over my decision.", "a": ["backs", "backed", "backing", "to back"], "key": 1, "read": null}, {"test": 1, "num": 4, "q": "I saw an advertisement about an art history course at the college, but it _______ any details.", "a": ["won’t include", "doesn’t include", "didn’t include", "haven’t included"], "key": 2, "read": null}, {"test": 1, "num": 5, "q": "Have you ever broken the ice by _______ a conversation about the weather with strangers?", "a": ["starting", "started", "have started", "has started"], "key": 0, "read": null}, {"test": 1, "num": 6, "q": "We _______ the new action film at the cinema tonight, but we're not sure.", "a": ["might see", "will see", "are seeing", "are going to see"], "key": 0, "read": null}, {"test": 1, "num": 7, "q": "I've booked the flights for the holiday we _______ in November.", "a": ["take", "are taking", "have taken", "took"], "key": 1, "read": null}, {"test": 1, "num": 8, "q": "I don't know this word, so I need to _______ in a dictionary.", "a": ["look it up", "look up it", "looked up it", "looked it up"], "key": 0, "read": null}, {"test": 1, "num": 9, "q": "Someone _______ last week, but they didn’t take anything.", "a": ["break into our house", "breaks into our house", "broke into our house", "broke our house into"], "key": 2, "read": null}, {"test": 1, "num": 10, "q": "Which student _______ the highest grade in the final test?", "a": ["had got", "get", "got", "have got"], "key": 2, "read": null}, {"test": 1, "num": 11, "q": "Marie is leaving at 4 p.m. today _______ she’s got a doctor’s appointment.", "a": ["because of", "so", "so that", "because"], "key": 3, "read": null}, {"test": 1, "num": 12, "q": "As planned, we _______ a barbecue with friends on Saturday. Would you like to join us?", "a": ["are going to have", "have", "will have", "may have"], "key": 0, "read": null}, {"test": 1, "num": 13, "q": "Our school is organizing a tennis competition on Friday afternoon. It _______ in the City Sports Center.", "a": ["is going to be", "be", "going to be", "will going to be"], "key": 0, "read": null}, {"test": 1, "num": 14, "q": "Most of the facilities are free to students, _______ you can use the swimming pool and the gym.", "a": ["because", "but", "so", "as"], "key": 2, "read": null}, {"test": 1, "num": 15, "q": "Can I ask if you _______ register for an English course while you’re there?", "a": ["are going to", "are going", "be going to", "will be"], "key": 0, "read": null}, {"test": 1, "num": 16, "q": "Could you tell me which country you _______ to work in? – Yes, I’m going to Malta.", "a": ["were planning", "are planning", "would plan", "is planning"], "key": 1, "read": null}, {"test": 1, "num": 17, "q": "The actor Will Smith thinks that he had worked hard, _______ he would have more chances of success.", "a": ["so", "because", "because of", "but"], "key": 0, "read": null}, {"test": 1, "num": 18, "q": "It is very lucky for Alex to _______ a boss who believes in his talent.", "a": ["have", "have had", "had", "has"], "key": 0, "read": null}, {"test": 1, "num": 19, "q": "To be successful, you _______ be more talented than everyone else, but you have to make more effort.", "a": ["needn’t to", "do need", "needn’t", "don’t need"], "key": 2, "read": null}, {"test": 1, "num": 20, "q": "The young man _______ to decide whether to start university that year or the following year.", "a": ["had", "have", "has", "to have"], "key": 0, "read": null}, {"test": 1, "num": 21, "q": "It's very cold in here. Do you mind if I _______ the heating?", "a": ["will turn on", "turning on", "turn on", "turned on"], "key": 3, "read": null}, {"test": 1, "num": 22, "q": "Who _______ the song that’s playing now?", "a": ["did you write", "wrote", "write you", "write"], "key": 1, "read": null}, {"test": 1, "num": 23, "q": "That problem is _______ them. We can’t make _______ our minds yet.", "a": ["out of / on", "up to / up", "away from / for", "on for / off"], "key": 1, "read": null}, {"test": 1, "num": 24, "q": "Can you tell me what time the train _______?", "a": ["leave", "has left", "leaving", "leaves"], "key": 3, "read": null}, {"test": 1, "num": 25, "q": "After leaving the house, I made my way to the station to _______ a train for work.", "a": ["get on", "get off", "got on", "got off"], "key": 0, "read": null}, {"test": 1, "num": 26, "q": "Having spent ten minutes lying in bed, I _______, feeling refreshed and ready to start a productive day.", "a": ["get up", "got up", "have got up", "had got up"], "key": 1, "read": null}, {"test": 1, "num": 27, "q": "During the science class, the teacher _______ extra information about fish that can survive on land, surprising most of the students.", "a": ["gave", "give", "have given", "has given"], "key": 0, "read": null}, {"test": 1, "num": 28, "q": "When a person ignores smaller decisions, he allows his brain to _______ on bigger problems.", "a": ["focus", "focuses", "focusing", "focused"], "key": 0, "read": null}, {"test": 1, "num": 29, "q": "Scientists have found _______ the genetic structure of this ancient animal.", "a": ["out", "of", "at", "into"], "key": 0, "read": null}, {"test": 1, "num": 30, "q": "Could you please tell me when you will give the book _______ to me?", "a": ["out", "in", "back", "up"], "key": 2, "read": null}], $=id=>document.getElementById(id), letters='ABCD',key='ha5-v1-1. II. Grammar';
 let state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};
-try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+function restoreProgress(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    if(!saved || !Array.isArray(saved.ids) || !saved.ids.length ||
+       !saved.ids.every(id=>Number.isInteger(id)&&all[id]) ||
+       new Set(saved.ids).size!==saved.ids.length ||
+       (!saved.retry && saved.ids.length!==all.length) ||
+       !saved.answers || typeof saved.answers!=='object')return;
+    state=saved;
+    if(!Number.isInteger(state.at)||state.at<0||state.at>=state.ids.length)state.at=0;
+  }catch{}
+}
+restoreProgress();
+function shuffleQuestions(){
+  // Keep completed slots in place and shuffle pending questions within their test.
+  const groups=new Map();
+  state.ids.forEach((id,pos)=>{
+    if(id in state.answers)return;
+    const test=all[id].test;
+    if(!groups.has(test))groups.set(test,[]);
+    groups.get(test).push(pos);
+  });
+  for(const slots of groups.values()){
+    if(slots.length<2)continue;
+    const anchor=slots.includes(state.at)?state.at:slots[0];
+    const before=state.ids[anchor];
+    for(let i=slots.length-1;i>0;i--){
+      const a=slots[i],b=slots[Math.floor(Math.random()*(i+1))];
+      [state.ids[a],state.ids[b]]=[state.ids[b],state.ids[a]];
+    }
+    if(state.ids[anchor]===before){
+      const other=slots.find(pos=>pos!==anchor);
+      [state.ids[anchor],state.ids[other]]=[state.ids[other],before];
+    }
+  }
+}
+
 // Keep saved answers in source order. Only the displayed positions change.
 let orders=[];
 function shuffleAnswers(){
+
   const orderKey=key+'-order';
   let previous=orders;
   try{previous=JSON.parse(sessionStorage.getItem(orderKey)) || orders}catch{}
@@ -39,16 +76,16 @@ function shuffleAnswers(){
       const j=Math.floor(Math.random()*(i+1));
       [order[i],order[j]]=[order[j],order[i]];
     }
-    if(order.join() === (previous?.[id] ?? q.a.map((_,i)=>i)).join()){
+    if(order.join() === (Array.isArray(previous?.[id]) ? previous[id] : q.a.map((_,i)=>i)).join()){
       order.push(order.shift());
     }
     return order;
   });
   try{sessionStorage.setItem(orderKey,JSON.stringify(orders))}catch{}
 }
-shuffleAnswers();
+shuffleQuestions();shuffleAnswers();
 window.addEventListener('pageshow',event=>{
-  if(event.persisted){shuffleAnswers();render()}
+  if(event.persisted){restoreProgress();shuffleQuestions();shuffleAnswers();render()}
 });
 function save(){try{localStorage.setItem(key,JSON.stringify(state));$('saving').textContent='Đã lưu tiến độ trên trình duyệt này'}catch{$('saving').textContent='Trình duyệt đang chặn lưu tiến độ'}}
 function button(text,fn,cls=''){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b}
@@ -77,9 +114,9 @@ $('next').onclick=()=>{if(complete&&at===total-1){state.done=true;render()}else 
 $('grid').replaceChildren();ids.forEach((x,i)=>{let b=button(i+1,()=>{$('grid').parentElement.open=false;go(i);window.scrollTo(0,0)},(x in answers?answers[x]===all[x].key?'yes':'no':'')+(at===i&&!done?' current':''));b.title='Đề '+all[x].test+' · Câu '+all[x].num;$('grid').append(b)});
 $('grade').textContent=right+' / '+total;
 $('report').textContent='Bạn trả lời đúng '+Math.round(right/total*100)+'% số câu.';$('wrong').hidden=!bad.length;
-$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleAnswers();go(0)};
+$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleQuestions();shuffleAnswers();go(0)};
 $('review').onclick=()=>go(0);save()}
-$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};shuffleAnswers();go(0)}};
+$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:state.retry?all.map((_,i)=>i):state.ids,answers:{},at:0,done:false,retry:false};shuffleQuestions();shuffleAnswers();go(0)}};
 document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(orders[state.ids[state.at]][n]);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
 render()
 </script></html>

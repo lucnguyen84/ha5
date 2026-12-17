@@ -26,10 +26,47 @@
 <script>
 const all=[{"test": 4, "num": 1, "q": "The executive team _______ various options before making the final decision about the plant’s relocation.", "a": ["is considering", "is considered", "considered", "considers"], "key": 0, "read": null}, {"test": 4, "num": 2, "q": "Do you know whether the manager intends to delay the project or _______ working on it right away?", "a": ["starts", "starting", "start", "started"], "key": 2, "read": null}, {"test": 4, "num": 3, "q": "Our rival companies are concentrating on _______ prices to attract more customers.", "a": ["to cut", "cut", "cuts", "cutting"], "key": 3, "read": null}, {"test": 4, "num": 4, "q": "Yesterday evening, I was invited _______ a formal social event, which turned out to be truly enjoyable.", "a": ["to", "at", "on", "about"], "key": 0, "read": null}, {"test": 4, "num": 5, "q": "Many people were shocked when they heard that the “Titanic” had _______ during its very first voyage.", "a": ["gone over", "gone on", "gone down", "gone off"], "key": 2, "read": null}, {"test": 4, "num": 6, "q": "He intends to stand as _______ candidate for _______ Parliament in _______ upcoming election.", "a": ["a / a / the", "a / the / the", "- / the / a", "- / a / the"], "key": 1, "read": null}, {"test": 4, "num": 7, "q": "She’s surely _______ performer we’ve ever had on this stage.", "a": ["the most talented", "most talented", "more talented", "less talented"], "key": 0, "read": null}, {"test": 4, "num": 8, "q": "As a business founder, you _______ postpone decisions endlessly, waiting for ideal conditions that may never occur.", "a": ["don’t have to", "shouldn’t", "don’t need", "needn’t"], "key": 1, "read": null}, {"test": 4, "num": 9, "q": "Students _______ forget to hand in their assignments before the next session.", "a": ["mustn’t", "have to", "don’t need to", "don’t have to"], "key": 0, "read": null}, {"test": 4, "num": 10, "q": "You should learn when _______ working, unwind, and enjoy your personal time.", "a": ["you to stop", "B you stopping", "to stop", "you stopped"], "key": 2, "read": null}, {"test": 4, "num": 11, "q": "WORLDCHANGE is a new monthly magazine _______ focuses on environmental challenges worldwide.", "a": ["that", "what", "where", "who"], "key": 0, "read": null}, {"test": 4, "num": 12, "q": "The chief editor of the magazine WORLDCHANGE said that it _______ a torch shining on the biggest environmental issues of our times.", "a": ["is", "be", "will be", "would be"], "key": 3, "read": null}, {"test": 4, "num": 13, "q": "Please don’t talk during the presentation,” the supervisor said. - The supervisor _______", "a": ["told us not to talk during the presentation.", "ordered us to talk during the presentation.", "said to keep silent during the presentation.", "asked not talk during the presentation."], "key": 0, "read": null}, {"test": 4, "num": 14, "q": "They said that they had been hiking in the mountains _______.", "a": ["the previous day", "yesterday", "last day", "previous day"], "key": 0, "read": null}, {"test": 4, "num": 15, "q": "“I’d love to take a holiday, but I’m not sure where to go,” said Thomas. - Thomas said that _______", "a": ["he wanted to go on holiday but he isn’t sure where to go.", "he wants to go on holiday but he isn’t sure where to go.", "he wanted to go on holiday but he wasn’t sure where to go.", "I wanted to go on holiday but I wan’t sure where to go."], "key": 2, "read": null}, {"test": 4, "num": 16, "q": "Jackson said that he _______ his best during the interview the _______ day.", "a": ["had done / following", "will do / previous", "would do / following", "was doing / previous"], "key": 2, "read": null}, {"test": 4, "num": 17, "q": "The police are investigating the exact moment _______ the alarm went off.", "a": ["when", "where", "that", "how"], "key": 0, "read": null}, {"test": 4, "num": 18, "q": "She told her assistant that she _______ at the meeting by midday.", "a": ["is going to be", "was going to be", "will be", "can be"], "key": 1, "read": null}, {"test": 4, "num": 19, "q": "They wanted to know when _______ in Paris for the conference.", "a": ["I arrive", "I will arrive", "I had arrived", "I can arrive"], "key": 2, "read": null}, {"test": 4, "num": 20, "q": "The historian explained that the Vikings _______ new lands long before Columbus.", "a": ["discovered", "had discovered", "was discovering", "would"], "key": 1, "read": null}], $=id=>document.getElementById(id), letters='ABCD',key='ha5-v1-4. II. Grammar';
 let state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};
-try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+function restoreProgress(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    if(!saved || !Array.isArray(saved.ids) || !saved.ids.length ||
+       !saved.ids.every(id=>Number.isInteger(id)&&all[id]) ||
+       new Set(saved.ids).size!==saved.ids.length ||
+       (!saved.retry && saved.ids.length!==all.length) ||
+       !saved.answers || typeof saved.answers!=='object')return;
+    state=saved;
+    if(!Number.isInteger(state.at)||state.at<0||state.at>=state.ids.length)state.at=0;
+  }catch{}
+}
+restoreProgress();
+function shuffleQuestions(){
+  // Keep completed slots in place and shuffle pending questions within their test.
+  const groups=new Map();
+  state.ids.forEach((id,pos)=>{
+    if(id in state.answers)return;
+    const test=all[id].test;
+    if(!groups.has(test))groups.set(test,[]);
+    groups.get(test).push(pos);
+  });
+  for(const slots of groups.values()){
+    if(slots.length<2)continue;
+    const anchor=slots.includes(state.at)?state.at:slots[0];
+    const before=state.ids[anchor];
+    for(let i=slots.length-1;i>0;i--){
+      const a=slots[i],b=slots[Math.floor(Math.random()*(i+1))];
+      [state.ids[a],state.ids[b]]=[state.ids[b],state.ids[a]];
+    }
+    if(state.ids[anchor]===before){
+      const other=slots.find(pos=>pos!==anchor);
+      [state.ids[anchor],state.ids[other]]=[state.ids[other],before];
+    }
+  }
+}
+
 // Keep saved answers in source order. Only the displayed positions change.
 let orders=[];
 function shuffleAnswers(){
+
   const orderKey=key+'-order';
   let previous=orders;
   try{previous=JSON.parse(sessionStorage.getItem(orderKey)) || orders}catch{}
@@ -39,16 +76,16 @@ function shuffleAnswers(){
       const j=Math.floor(Math.random()*(i+1));
       [order[i],order[j]]=[order[j],order[i]];
     }
-    if(order.join() === (previous?.[id] ?? q.a.map((_,i)=>i)).join()){
+    if(order.join() === (Array.isArray(previous?.[id]) ? previous[id] : q.a.map((_,i)=>i)).join()){
       order.push(order.shift());
     }
     return order;
   });
   try{sessionStorage.setItem(orderKey,JSON.stringify(orders))}catch{}
 }
-shuffleAnswers();
+shuffleQuestions();shuffleAnswers();
 window.addEventListener('pageshow',event=>{
-  if(event.persisted){shuffleAnswers();render()}
+  if(event.persisted){restoreProgress();shuffleQuestions();shuffleAnswers();render()}
 });
 function save(){try{localStorage.setItem(key,JSON.stringify(state));$('saving').textContent='Đã lưu tiến độ trên trình duyệt này'}catch{$('saving').textContent='Trình duyệt đang chặn lưu tiến độ'}}
 function button(text,fn,cls=''){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b}
@@ -77,9 +114,9 @@ $('next').onclick=()=>{if(complete&&at===total-1){state.done=true;render()}else 
 $('grid').replaceChildren();ids.forEach((x,i)=>{let b=button(i+1,()=>{$('grid').parentElement.open=false;go(i);window.scrollTo(0,0)},(x in answers?answers[x]===all[x].key?'yes':'no':'')+(at===i&&!done?' current':''));b.title='Đề '+all[x].test+' · Câu '+all[x].num;$('grid').append(b)});
 $('grade').textContent=right+' / '+total;
 $('report').textContent='Bạn trả lời đúng '+Math.round(right/total*100)+'% số câu.';$('wrong').hidden=!bad.length;
-$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleAnswers();go(0)};
+$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleQuestions();shuffleAnswers();go(0)};
 $('review').onclick=()=>go(0);save()}
-$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};shuffleAnswers();go(0)}};
+$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:state.retry?all.map((_,i)=>i):state.ids,answers:{},at:0,done:false,retry:false};shuffleQuestions();shuffleAnswers();go(0)}};
 document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(orders[state.ids[state.at]][n]);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
 render()
 </script></html>

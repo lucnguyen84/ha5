@@ -1,9 +1,46 @@
 const $=id=>document.getElementById(id),letters='ABC',key='ha5-listening-'+part;
 let state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};
-try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+function restoreProgress(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    if(!saved || !Array.isArray(saved.ids) || !saved.ids.length ||
+       !saved.ids.every(id=>Number.isInteger(id)&&all[id]) ||
+       new Set(saved.ids).size!==saved.ids.length ||
+       (!saved.retry && saved.ids.length!==all.length) ||
+       !saved.answers || typeof saved.answers!=='object')return;
+    state=saved;
+    if(!Number.isInteger(state.at)||state.at<0||state.at>=state.ids.length)state.at=0;
+  }catch{}
+}
+restoreProgress();
+function shuffleQuestions(){
+  // Keep completed slots in place and shuffle pending questions within their test.
+  const groups=new Map();
+  state.ids.forEach((id,pos)=>{
+    if(id in state.answers)return;
+    const test=all[id].test;
+    if(!groups.has(test))groups.set(test,[]);
+    groups.get(test).push(pos);
+  });
+  for(const slots of groups.values()){
+    if(slots.length<2)continue;
+    const anchor=slots.includes(state.at)?state.at:slots[0];
+    const before=state.ids[anchor];
+    for(let i=slots.length-1;i>0;i--){
+      const a=slots[i],b=slots[Math.floor(Math.random()*(i+1))];
+      [state.ids[a],state.ids[b]]=[state.ids[b],state.ids[a]];
+    }
+    if(state.ids[anchor]===before){
+      const other=slots.find(pos=>pos!==anchor);
+      [state.ids[anchor],state.ids[other]]=[state.ids[other],before];
+    }
+  }
+}
+
 // Keep saved answers in source order. Only the displayed positions change.
 let orders=[];
-function shuffleAnswers(){if(part===3)return;
+function shuffleAnswers(){
+  if(part===3)return;
   const orderKey=key+'-order';
   let previous=orders;
   try{previous=JSON.parse(sessionStorage.getItem(orderKey)) || orders}catch{}
@@ -13,16 +50,16 @@ function shuffleAnswers(){if(part===3)return;
       const j=Math.floor(Math.random()*(i+1));
       [order[i],order[j]]=[order[j],order[i]];
     }
-    if(order.join() === (previous?.[id] ?? q.a.map((_,i)=>i)).join()){
+    if(order.join() === (Array.isArray(previous?.[id]) ? previous[id] : q.a.map((_,i)=>i)).join()){
       order.push(order.shift());
     }
     return order;
   });
   try{sessionStorage.setItem(orderKey,JSON.stringify(orders))}catch{}
 }
-shuffleAnswers();
+shuffleQuestions();shuffleAnswers();
 window.addEventListener('pageshow',event=>{
-  if(event.persisted){shuffleAnswers();render()}
+  if(event.persisted){restoreProgress();shuffleQuestions();shuffleAnswers();render()}
 });
 function save(){try{localStorage.setItem(key,JSON.stringify(state));$('saving').textContent='Đã lưu tiến độ trên trình duyệt này'}catch{$('saving').textContent='Trình duyệt đang chặn lưu tiến độ'}}
 function button(text,fn,cls=''){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b}
@@ -85,8 +122,8 @@ $('next').onclick=()=>{if(complete&&at===total-1){state.done=true;render()}else 
 $('grid').replaceChildren();ids.forEach((x,i)=>{let b=button(i+1,()=>{$('grid').parentElement.open=false;go(i);window.scrollTo(0,0)},(x in answers?answers[x]===all[x].key?'yes':'no':'')+(at===i&&!done?' current':''));b.title='Đề '+all[x].test+' · Câu '+all[x].num;$('grid').append(b)});
 $('grade').textContent=right+' / '+total;
 $('report').textContent='Bạn trả lời đúng '+Math.round(right/total*100)+'% số câu.';$('wrong').hidden=!bad.length;
-$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleAnswers();go(0)};
+$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleQuestions();shuffleAnswers();go(0)};
 $('review').onclick=()=>go(0);save()}
-$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};shuffleAnswers();go(0)}};
+$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:state.retry?all.map((_,i)=>i):state.ids,answers:{},at:0,done:false,retry:false};shuffleQuestions();shuffleAnswers();go(0)}};
 document.onkeydown=e=>{if(e.target.closest("input"))return;if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(part!==3&&n>=0)choose(orders[state.ids[state.at]][n]);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
 render()
