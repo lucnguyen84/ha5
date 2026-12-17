@@ -1,0 +1,62 @@
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>HA5 · 3. III. Social English</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#193445;font:16px/1.5 'Segoe UI',Arial,sans-serif}header{background:#113746;color:white}header div,main{width:min(1120px,94%);margin:auto}header div,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header div{padding:16px 0}header b{letter-spacing:2px}header span{color:#a0e4cf;font-size:14px}main{padding:24px 0}h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px}small,.tag{font-weight:700;color:#107465;letter-spacing:1px;font-size:13px}button,select{font:inherit;font-weight:600;cursor:pointer;background:white;color:inherit;border:1px solid #d6e0e0;border-radius:10px;padding:10px 15px}button:focus-visible,select:focus-visible{outline:3px solid #de981f}button:disabled{cursor:default}nav button:disabled{opacity:.45}progress{width:100%;height:9px;accent-color:#0b8171;margin:14px 0 18px}section,article,details{background:white;border:1px solid #dce5e3;border-radius:17px;padding:clamp(16px,3vw,30px);box-shadow:0 3px 7px #13344405;min-width:0}#layout{display:grid;gap:18px;max-width:850px;margin:auto}.reading{grid-template-columns:1fr 1fr;max-width:none!important}article{max-height:70vh;overflow:auto}article p{font:18px/1.65 Georgia,serif;margin-top:14px}h2{font-size:21px;margin:13px 0 22px;line-height:1.45}#choices button{display:flex;text-align:left;gap:13px;align-items:center;width:100%;margin:9px 0;font-size:17px;font-weight:500;padding:12px 14px}i{font:700 14px/31px Arial;background:#edf2f4;text-align:center;min-width:31px;border-radius:8px}button:hover:enabled{border-color:#0b8171}.yes{background:#e3f8ef;border-color:#188362;color:#096348}.no{background:#fff0ee;border-color:#d65949;color:#ab3024}.yes i,.primary,.current{background:#087568;color:white}.no i{background:#bb3a30;color:white}#feedback{padding:9px 0;font-weight:600;min-height:45px;border-radius:8px;text-align:center}nav{margin-top:16px}details{margin:18px auto;padding:15px 20px}summary{cursor:pointer;font-weight:600}#grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#grid button{padding:7px;min-width:42px}.current{outline:2px solid #163e50;outline-offset:1px}footer{font-size:14px;color:#486476;text-align:center}#result{text-align:center;padding:30px 5px}#result strong{font-size:40px;color:#087568;display:block}#result button{margin:8px} [hidden]{display:none!important}
+@media(max-width:760px){.reading{grid-template-columns:1fr}article{max-height:36vh}main{padding-top:14px}h2{font-size:18px}button,select{padding:9px 11px}#choices button{font-size:16px;padding:9px}header div{padding:10px 0}}
+
+.switcher{display:grid;gap:9px;margin:0 0 20px}
+.switcher div{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.switcher div+div{grid-template-columns:repeat(5,1fr)}
+.switcher a{text-align:center;text-decoration:none;font-weight:600;color:#26475a;background:white;border:1px solid #cddcda;padding:9px 2px;border-radius:9px;display:grid;align-items:center}
+.switcher a:hover,.switcher a:focus-visible{border-color:#087568;box-shadow:0 0 0 1px #087568}
+.switcher [aria-current]{background:#113746;color:white;border-color:#113746}
+.switcher div+div [aria-current]{background:#087568;border-color:#087568}
+@media(max-width:650px){.switcher div:first-child{grid-template-columns:1fr 1fr}.switcher a{font-size:14px;padding:7px 0}.switcher{margin-bottom:14px}}
+</style>
+<header><div><a href="../index.html" style="color:white;text-decoration:none;font-weight:700">← Trang chủ HA5</a><span>Luyện tập · Bộ đề 1–4</span></div></header>
+<main><nav class="switcher" aria-label="Chuyển bài"><div role="group" aria-label="Phần"><a href="../I.%20Vocabulary/3.%20I.%20Vocabulary.html">I. Vocabulary</a><a href="../II.%20Grammar/3.%20II.%20Grammar.html">II. Grammar</a><a href="3.%20III.%20Social%20English.html" aria-current="page">III. Social English</a><a href="../IV.%20Reading/3.%20IV.%20Reading.html">IV. Reading</a></div><div role="group" aria-label="Đề"><a href="1.%20III.%20Social%20English.html">Đề 1</a><a href="2.%20III.%20Social%20English.html">Đề 2</a><a href="3.%20III.%20Social%20English.html" aria-current="page">Đề 3</a><a href="4.%20III.%20Social%20English.html">Đề 4</a><a href="Full%20Social%20English%20%281-2-3-4%29.html">Full</a></div></nav><div class=row><div><small id=mode></small><h1>3. III. Social English</h1></div><button id=reset>↻ Làm lại từ đầu</button></div>
+<div class=row style="margin-top:14px"><b id=stats></b><span id=score></span></div><progress id=bar></progress>
+<div id=layout><article hidden id=passage lang=en></article><section>
+<div id=quiz><div class=row><span class=tag id=label></span><span id=position></span></div>
+<h2 id=question lang=en></h2><div id=choices lang=en></div><div id=feedback role=status></div></div>
+<div hidden id=result><small>KẾT QUẢ</small><strong id=grade></strong><p id=report></p><button id=review>Xem lại bài</button><button class=primary id=wrong>Luyện câu sai</button></div>
+<nav id=nav><button id=prev>← Trước</button><button class=primary id=next>Tiếp theo →</button></nav>
+</section></div>
+<details><summary>Danh sách câu hỏi</summary><div id=grid></div></details>
+<footer>Chọn đáp án hoặc nhấn A, B, C, D · Dùng phím ← → để chuyển câu<p id=saving></p></footer></main>
+<script>
+const all=[{"test": 3, "num": 1, "q": "Which is the best response to this statement: “I’m pleased to tell you that we will move to a new office next month.”?", "a": ["Wow, that sounds exciting!", "That must be awful.", "I’m sorry to hear that.", "I do understand."], "key": 0, "read": null}, {"test": 3, "num": 2, "q": "Which is the best response to the statement: “I believe space travel will become more affordable for many people in the future.”?", "a": ["There’s no doubt about that.", "It doesn’t matter at all.", "It is very kind of you to say so.", "I am sorry to hear that."], "key": 0, "read": null}, {"test": 3, "num": 3, "q": "Which is the best response to the statement: “I’m going to take a five-day trip to Rome.”?", "a": ["Cheers!", "What a boring idea!", "Have a good time!", "Congratulations!"], "key": 2, "read": null}, {"test": 3, "num": 4, "q": "Which of the following sentences CAN’T be used to break bad news?", "a": ["I’m afraid I’ve got some bad news. You will not get the pay raise you asked for.", "I’m sorry to tell you that the Internet connection will be down for the next few days.", "We are happy to inform you that the computer system will soon be upgraded.", "I regret to inform you that your offer has been declined."], "key": 2, "read": null}, {"test": 3, "num": 5, "q": "Which is the best response to this statement: “I need to warn you that I have some bad news: Our company has decided to cut down on all the bonus due to the financial loss this year.”?", "a": ["I can’t believe it!", "No problem!", "Superb!", "That’s wonderful!"], "key": 0, "read": null}, {"test": 3, "num": 6, "q": "What would you respond if you want to agree with your friend when talking about protecting the environment?", "a": ["That’s not a good choice.", "I quite agree with you.", "I don’t agree with you.", "You should think of it again."], "key": 1, "read": null}, {"test": 3, "num": 7, "q": "Which of the following statements can be the best response to the suggestion: “Shall we go out tomorrow night?”?", "a": ["Of course, you can come.", "I’m sorry, I can’t. I’m busy with my work.", "Yes, I’m going out now.", "No, thanks to you."], "key": 1, "read": null}, {"test": 3, "num": 8, "q": "What would you say if you want to announce your plan?", "a": ["We’re going to get married next month.", "I hope I’ll pass the exam.", "I didn’t do the test well.", "I’ve got stuck in the traffic jam for 3 hours."], "key": 0, "read": null}, {"test": 3, "num": 9, "q": "What would you say when being asked: “Do you think Mary is coming to the English club meeting?”?", "a": ["I think I won’t.", "I think not.", "I believe not so.", "I don’t think so."], "key": 3, "read": null}, {"test": 3, "num": 10, "q": "Which is the best response to the question: “How do you feel about his comment?”?", "a": ["Yes, it’s a very good idea.", "I don’t think he knew what he was saying.", "I’m afraid I disagree with you.", "I am not tired."], "key": 1, "read": null}], $=id=>document.getElementById(id), letters='ABCD',key='ha5-v1-3. III. Social English';
+let state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));$('saving').textContent='Đã lưu tiến độ trên trình duyệt này'}catch{$('saving').textContent='Trình duyệt đang chặn lưu tiến độ'}}
+function button(text,fn,cls=''){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b}
+function go(i){state.at=i;state.done=false;render();if(innerWidth<761)window.scrollTo(0,0)}
+function choose(i){let id=state.ids[state.at];if(state.done||id in state.answers)return;state.answers[id]=i;render()}
+function render(){
+let {ids,answers,at,done,retry}=state,id=ids[at],q=all[id],pick=answers[id],total=ids.length,answered=ids.filter(x=>x in answers),bad=answered.filter(x=>answers[x]!==all[x].key),right=answered.length-bad.length,complete=answered.length===total;
+$('mode').textContent=retry?'LUYỆN LẠI CÂU SAI':'TRẮC NGHIỆM';
+$('stats').textContent='Đã làm '+answered.length+' / '+total;
+$('score').textContent=right+' đúng  ·  '+bad.length+' sai  ·  '+(total-answered.length)+' chưa làm';
+$('bar').max=total;$('bar').value=answered.length;
+$('result').hidden=!done;$('quiz').hidden=$('nav').hidden=done;
+$('layout').className=q.read&&!done?'reading':'';
+let p=$('passage');p.hidden=!q.read||done;
+if(q.read&&p.dataset.tag!==q.test+q.read[0]){
+p.dataset.tag=q.test+q.read[0];p.replaceChildren();q.read.forEach((s,i)=>{let el=document.createElement(i?'p':'small');el.textContent=s;p.append(el)});p.scrollTop=0}
+$('label').textContent='ĐỀ '+q.test+'  /  CÂU '+q.num;
+$('position').textContent=(at+1)+' / '+total;
+$('question').textContent=q.q;$('choices').replaceChildren();
+q.a.forEach((a,i)=>{let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[i];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
+$('feedback').className=pick==null?'':pick===q.key?'yes':'no';
+$('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+letters[q.key]+'.';
+$('prev').disabled=at===0;$('prev').onclick=()=>go(at-1);
+$('next').textContent=complete&&at===total-1?'Xem kết quả':at===total-1?'Câu chưa làm →':'Tiếp theo →';
+$('next').onclick=()=>{if(complete&&at===total-1){state.done=true;render()}else go(at===total-1?ids.findIndex(x=>!(x in answers)):at+1)};
+$('grid').replaceChildren();ids.forEach((x,i)=>{let b=button(i+1,()=>{$('grid').parentElement.open=false;go(i);window.scrollTo(0,0)},(x in answers?answers[x]===all[x].key?'yes':'no':'')+(at===i&&!done?' current':''));b.title='Đề '+all[x].test+' · Câu '+all[x].num;$('grid').append(b)});
+$('grade').textContent=right+' / '+total;
+$('report').textContent='Bạn trả lời đúng '+Math.round(right/total*100)+'% số câu.';$('wrong').hidden=!bad.length;
+$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};go(0)};
+$('review').onclick=()=>go(0);save()}
+$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};go(0)}};
+document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(n);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
+render()
+</script></html>
