@@ -27,6 +27,29 @@
 const all=[{"test": 4, "num": 1, "q": "How would you reply when being asked “Do you know what time the gym opens in the morning?”?", "a": ["It is very nice in the morning.", "It opens at 5 a.m.", "It doesn’t matter.", "It depends."], "key": 1, "read": null}, {"test": 4, "num": 2, "q": "How would you reply when being asked “Can I ask if you’re a student at the university?”?", "a": ["Yes, I can.", "Yes, you can.", "No, I can’t.", "Yes, I am."], "key": 3, "read": null}, {"test": 4, "num": 3, "q": "How would you respond to the statement: “I’d like to know if the accommodation is near a beach.”?", "a": ["Oh, it is a good place.", "I like the beach and accommodation.", "It’s just a short walk.", "The water is calm in the morning."], "key": 2, "read": null}, {"test": 4, "num": 4, "q": "How would you reply when being asked “Can you tell me if there are any dance classes on campus?”?", "a": ["Yes, there are.", "Yes, I can.", "No, I can’t.", "Yes, I do."], "key": 0, "read": null}, {"test": 4, "num": 5, "q": "How would you reply when being asked “Excuse me, could you tell me how we can get to the cinema?”?", "a": ["No, I couldn’t.", "Yes, I could.", "Yes, go straight along here.", "Yes, go ahead!"], "key": 2, "read": null}, {"test": 4, "num": 6, "q": "How would you respond to the statement: \"I'm taking my driving test this afternoon.\"?", "a": ["Congratulations!", "Good luck!", "You're welcome.", "Pardon?"], "key": 1, "read": null}, {"test": 4, "num": 7, "q": "How would you respond politely to the question: “Excuse me, could you tell me why the ‘STOP’ signs are always red?”?", "a": ["No, you can’t use my red car.", "Please, stop asking questions.", "I don’t have any signs.", "Sure! Red is easy to see and means danger."], "key": 3, "read": null}, {"test": 4, "num": 8, "q": "How would you respond to the question: “Would you mind sharing some tips on how to be more confident in speaking?”?", "a": ["Well done!", "Of course, I’d be happy to.", "Never mind!", "That’s right!"], "key": 2, "read": null}, {"test": 4, "num": 9, "q": "How would you reply when being asked “Do you know where I can buy a bus ticket?”?", "a": ["No, I don’t like buses.", "Yes, at the ticket office near the entrance.", "Tickets are expensive.", "Why do you want to know?"], "key": 1, "read": null}, {"test": 4, "num": 10, "q": "How would you respond to the statement: “I’d like to ask some questions about my accommodation.”?", "a": ["Let me assist you with booking a flight.", "I can provide details about local restaurants.", "I’ll check the weather forecast for you.", "I’d be happy to help with any questions."], "key": 3, "read": null}, {"test": 4, "num": 11, "q": "What would you suggest when being asked “What shall we do this weekend?”?", "a": ["We can’t go to the zoo.", "Let’s go to the zoo.", "We may not go to the zoo.", "Zoo is a good place."], "key": 1, "read": null}, {"test": 4, "num": 12, "q": "How would you respond to the statement: “Congratulations on your winning!”?", "a": ["You are a good friend.", "You are welcome.", "Thank you.", "I'm very happy."], "key": 2, "read": null}, {"test": 4, "num": 13, "q": "How would you respond to the question: “Do you mind carrying this box upstairs?\"?", "a": ["Not at all.", "No way.", "Why not?", "I do."], "key": 0, "read": null}, {"test": 4, "num": 14, "q": "How would you respond to the statement: “I think our life is becoming more dependent on computers and smartphones.”?", "a": ["You go too far; it is a lot of fun.", "I can imagine life without them.", "I agree with you; they affect us much.", "I suggest reading electronic books."], "key": 2, "read": null}, {"test": 4, "num": 15, "q": "How would you respond to the question: “Would you please wait a few minutes?”?", "a": ["Of course. I wouldn't.", "Not at all. I have waited.", "No, thanks. I need a few minutes.", "No worries. I'm in no rush."], "key": 3, "read": null}, {"test": 4, "num": 16, "q": "How do you respond to the question: “Would you mind if I used your dictionary?”?", "a": ["Of course not. It’s over there.", "Never mind! It’s over there.", "I’m sorry, I can’t. It’s over there.", "Yes, certainly. It’s over there."], "key": 0, "read": null}, {"test": 4, "num": 17, "q": "Which is the best question for the reply: “I'd love to, but I have an extra class tonight.\"?", "a": ["Would you like to go to the prom with me tonight?", "Should you go to the prom with me tonight?", "Would you want to go to the prom with me?", "Do you think we must go to the prom tonight?"], "key": 0, "read": null}, {"test": 4, "num": 18, "q": "How do you respond to the statement: “I lost my science project report this morning.”?", "a": ["That's great news for you.", "I'm really sorry to hear that.", "That's really lucky.", "I hope you win a prize for that."], "key": 1, "read": null}, {"test": 4, "num": 19, "q": "How do you respond to the statement: “I studied all night, but I still don’t feel ready for the exam.”?", "a": ["Don’t worry, you’ll do great!", "You should sleep more.", "That’s not your problem.", "Why didn’t you start earlier?"], "key": 0, "read": null}, {"test": 4, "num": 20, "q": "How do you respond to the statement: “Public transportation is reliable here. I've never had to wait longer than five minutes.”?", "a": ["That's good to know!", "I'll take a taxi instead.", "Thank you for the advice.", "No worries."], "key": 0, "read": null}], $=id=>document.getElementById(id), letters='ABCD',key='ha5-v1-4. III. Social English';
 let state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+// Keep saved answers in source order. Only the displayed positions change.
+let orders=[];
+function shuffleAnswers(){
+  const orderKey=key+'-order';
+  let previous=orders;
+  try{previous=JSON.parse(sessionStorage.getItem(orderKey)) || orders}catch{}
+  orders=all.map((q,id)=>{
+    const order=q.a.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    if(order.join() === (previous?.[id] ?? q.a.map((_,i)=>i)).join()){
+      order.push(order.shift());
+    }
+    return order;
+  });
+  try{sessionStorage.setItem(orderKey,JSON.stringify(orders))}catch{}
+}
+shuffleAnswers();
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){shuffleAnswers();render()}
+});
 function save(){try{localStorage.setItem(key,JSON.stringify(state));$('saving').textContent='Đã lưu tiến độ trên trình duyệt này'}catch{$('saving').textContent='Trình duyệt đang chặn lưu tiến độ'}}
 function button(text,fn,cls=''){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b}
 function go(i){state.at=i;state.done=false;render();if(innerWidth<761)window.scrollTo(0,0)}
@@ -45,18 +68,18 @@ p.dataset.tag=q.test+q.read[0];p.replaceChildren();q.read.forEach((s,i)=>{let el
 $('label').textContent='ĐỀ '+q.test+'  /  CÂU '+q.num;
 $('position').textContent=(at+1)+' / '+total;
 $('question').textContent=q.q;$('choices').replaceChildren();
-q.a.forEach((a,i)=>{let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[i];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
+orders[id].forEach((i,slot)=>{const a=q.a[i];let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[slot];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
 $('feedback').className=pick==null?'':pick===q.key?'yes':'no';
-$('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+letters[q.key]+'.';
+$('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+letters[orders[id].indexOf(q.key)]+'.';
 $('prev').disabled=at===0;$('prev').onclick=()=>go(at-1);
 $('next').textContent=complete&&at===total-1?'Xem kết quả':at===total-1?'Câu chưa làm →':'Tiếp theo →';
 $('next').onclick=()=>{if(complete&&at===total-1){state.done=true;render()}else go(at===total-1?ids.findIndex(x=>!(x in answers)):at+1)};
 $('grid').replaceChildren();ids.forEach((x,i)=>{let b=button(i+1,()=>{$('grid').parentElement.open=false;go(i);window.scrollTo(0,0)},(x in answers?answers[x]===all[x].key?'yes':'no':'')+(at===i&&!done?' current':''));b.title='Đề '+all[x].test+' · Câu '+all[x].num;$('grid').append(b)});
 $('grade').textContent=right+' / '+total;
 $('report').textContent='Bạn trả lời đúng '+Math.round(right/total*100)+'% số câu.';$('wrong').hidden=!bad.length;
-$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};go(0)};
+$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleAnswers();go(0)};
 $('review').onclick=()=>go(0);save()}
-$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};go(0)}};
-document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(n);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
+$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};shuffleAnswers();go(0)}};
+document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(orders[state.ids[state.at]][n]);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
 render()
 </script></html>

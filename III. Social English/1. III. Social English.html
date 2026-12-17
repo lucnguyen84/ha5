@@ -27,6 +27,29 @@
 const all=[{"test": 1, "num": 1, "q": "What would you say when being asked about the person who invited you to the party yesterday?", "a": ["David did.", "I invited David.", "All people were there.", "David didn’t."], "key": 0, "read": null}, {"test": 1, "num": 2, "q": "What would you say if someone asked how you felt about last night’s party?", "a": ["It was very enjoyable and full of surprises.", "The food at the party was mostly vegetarian.", "I arrived at the party around 8 p.m.", "My friend didn’t come to the party."], "key": 0, "read": null}, {"test": 1, "num": 3, "q": "Which would NOT be the best response you could give when someone asked you about accommodation at university?", "a": ["You should look for a private apartment near the campus.", "You must have arranged your accommodation through the university.", "You should look for on-campus housing if it's your first year.", "You could check the university’s hall of residence."], "key": 1, "read": null}, {"test": 1, "num": 4, "q": "What would you say when being asked about the Korean film aired on TV last night?", "a": ["Korean dramas are very popular these days.", "Many TV channels show Korean programs.", "I loved Korean films.", "It was interesting, I think."], "key": 3, "read": null}, {"test": 1, "num": 5, "q": "What would you say when someone asked you about your plans for the weekend?", "a": ["I am going to stay in and watch TV.", "There aren’t good TV programs at the weekend.", "I am sorry for missing our plan.", "Weekends are always good for me."], "key": 0, "read": null}, {"test": 1, "num": 6, "q": "Which of the following is NOT the appropriate question for the answer: “We are going to Spain tomorrow.”?", "a": ["Where are you going tomorrow?", "What is your plan for tomorrow?", "What are you going to do tomorrow?", "Do you like Spain?"], "key": 3, "read": null}, {"test": 1, "num": 7, "q": "What would you say when being asked: “What are you doing on your holiday?”?", "a": ["I am at school now.", "I am visiting my grandparents.", "Holiday is a good time to relax.", "I have a short holiday."], "key": 1, "read": null}, {"test": 1, "num": 8, "q": "What would you say when being asked: “Do you think you’ll get the job?”?", "a": ["I know so.", "Well, I hope so.", "I thought so.", "Yes, that’s right."], "key": 1, "read": null}, {"test": 1, "num": 9, "q": "What would you say when being asked: “Could you tell me where the post office is?”?", "a": ["With pleasure.", "Yes, please.", "That’s all right.", "Come this way, please."], "key": 3, "read": null}, {"test": 1, "num": 10, "q": "What would you say when being asked: “Could you tell me which country you’re planning to work in?”?", "a": ["Yes, I’m going to China.", "I don’t like any plans.", "Yes. Please, tell me!", "Yes, I could."], "key": 0, "read": null}], $=id=>document.getElementById(id), letters='ABCD',key='ha5-v1-1. III. Social English';
 let state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+// Keep saved answers in source order. Only the displayed positions change.
+let orders=[];
+function shuffleAnswers(){
+  const orderKey=key+'-order';
+  let previous=orders;
+  try{previous=JSON.parse(sessionStorage.getItem(orderKey)) || orders}catch{}
+  orders=all.map((q,id)=>{
+    const order=q.a.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    if(order.join() === (previous?.[id] ?? q.a.map((_,i)=>i)).join()){
+      order.push(order.shift());
+    }
+    return order;
+  });
+  try{sessionStorage.setItem(orderKey,JSON.stringify(orders))}catch{}
+}
+shuffleAnswers();
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){shuffleAnswers();render()}
+});
 function save(){try{localStorage.setItem(key,JSON.stringify(state));$('saving').textContent='Đã lưu tiến độ trên trình duyệt này'}catch{$('saving').textContent='Trình duyệt đang chặn lưu tiến độ'}}
 function button(text,fn,cls=''){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b}
 function go(i){state.at=i;state.done=false;render();if(innerWidth<761)window.scrollTo(0,0)}
@@ -45,18 +68,18 @@ p.dataset.tag=q.test+q.read[0];p.replaceChildren();q.read.forEach((s,i)=>{let el
 $('label').textContent='ĐỀ '+q.test+'  /  CÂU '+q.num;
 $('position').textContent=(at+1)+' / '+total;
 $('question').textContent=q.q;$('choices').replaceChildren();
-q.a.forEach((a,i)=>{let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[i];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
+orders[id].forEach((i,slot)=>{const a=q.a[i];let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[slot];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
 $('feedback').className=pick==null?'':pick===q.key?'yes':'no';
-$('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+letters[q.key]+'.';
+$('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+letters[orders[id].indexOf(q.key)]+'.';
 $('prev').disabled=at===0;$('prev').onclick=()=>go(at-1);
 $('next').textContent=complete&&at===total-1?'Xem kết quả':at===total-1?'Câu chưa làm →':'Tiếp theo →';
 $('next').onclick=()=>{if(complete&&at===total-1){state.done=true;render()}else go(at===total-1?ids.findIndex(x=>!(x in answers)):at+1)};
 $('grid').replaceChildren();ids.forEach((x,i)=>{let b=button(i+1,()=>{$('grid').parentElement.open=false;go(i);window.scrollTo(0,0)},(x in answers?answers[x]===all[x].key?'yes':'no':'')+(at===i&&!done?' current':''));b.title='Đề '+all[x].test+' · Câu '+all[x].num;$('grid').append(b)});
 $('grade').textContent=right+' / '+total;
 $('report').textContent='Bạn trả lời đúng '+Math.round(right/total*100)+'% số câu.';$('wrong').hidden=!bad.length;
-$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};go(0)};
+$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleAnswers();go(0)};
 $('review').onclick=()=>go(0);save()}
-$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};go(0)}};
-document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(n);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
+$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};shuffleAnswers();go(0)}};
+document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(orders[state.ids[state.at]][n]);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
 render()
 </script></html>

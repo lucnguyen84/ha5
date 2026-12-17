@@ -27,6 +27,29 @@
 const all=[{"test": 2, "num": 1, "q": "Which of the following statements is a polite way to give advice?", "a": ["You should try this. It might help!", "That’s a terrible idea. Do this instead.", "You have to listen to me because I know best.", "If you don’t do what I say, you’ll regret it."], "key": 0, "read": null}, {"test": 2, "num": 2, "q": "Which of the following statements is the most polite way to ask for advice?", "a": ["Tell me what to do.", "Give me an answer now.", "I need your help. What would you suggest?", "You need to fix this for me."], "key": 2, "read": null}, {"test": 2, "num": 3, "q": "If someone gives you advice that you don’t want to follow, which is the most polite way to respond?", "a": ["Thanks for the suggestion! I’ll think about it.", "That’s a bad idea. I won’t do that.", "I don’t care what you think.", "You’re wrong, so I’ll ignore your advice."], "key": 0, "read": null}, {"test": 2, "num": 4, "q": "Which of these sentences softens the advice to make it sound more polite?", "a": ["You must do this right now.", "You’re doing it all wrong. Change your way.", "I don’t think you know what you’re doing.", "Maybe you could try a different approach."], "key": 3, "read": null}, {"test": 2, "num": 5, "q": "What is a good way to check if someone wants your advice?", "a": ["Would you like some advice on this?", "You clearly don’t know what you’re doing, so here’s what you should do.", "I could tell you what to do whether you like it or not.", "You’re wrong, so let me tell you the right way."], "key": 0, "read": null}, {"test": 2, "num": 6, "q": "Which of these sentences is the best way to explain a rule politely?", "a": ["You must do this exactly as told, or something bad might happen.", "If you choose not to do this, you’ll definitely get into trouble with someone in charge.", "It’s important to follow this rule because it helps everyone stay safe and organized.", "Just follow the rule I gave you, and don’t question it or ask why."], "key": 2, "read": null}, {"test": 2, "num": 7, "q": "Which of the following statements is the clearest and most polite to explain a procedure?", "a": ["First, you need to press the green button, then select your option.", "Press the button! Do it now!", "I don’t have time to explain. Figure it out yourself.", "Just do it like everyone else does."], "key": 0, "read": null}, {"test": 2, "num": 8, "q": "What would you say if someone doesn’t understand a rule?", "a": ["You should already know this!", "It’s not my problem if you don’t get it.", "Just follow the rule without asking why.", "Let me explain it to you in a different way."], "key": 3, "read": null}, {"test": 2, "num": 9, "q": "Which of the following statements is a polite way to remind someone of a rule?", "a": ["Just follow the rules, okay?", "Why are you not following the rule?", "Remember, we need to do it this way to keep things fair.", "You always break the rules!"], "key": 2, "read": null}, {"test": 2, "num": 10, "q": "Which of these statements helps explain a step-by-step procedure clearly?", "a": ["Let me show you how it’s done: First, open the door, then press the green button.", "I thought you already knew how to do this procedure well.", "First, I will explain clearly how to get to the hospital.", "Sorry, I cannot guide you through the steps at this moment."], "key": 0, "read": null}], $=id=>document.getElementById(id), letters='ABCD',key='ha5-v1-2. III. Social English';
 let state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+// Keep saved answers in source order. Only the displayed positions change.
+let orders=[];
+function shuffleAnswers(){
+  const orderKey=key+'-order';
+  let previous=orders;
+  try{previous=JSON.parse(sessionStorage.getItem(orderKey)) || orders}catch{}
+  orders=all.map((q,id)=>{
+    const order=q.a.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    if(order.join() === (previous?.[id] ?? q.a.map((_,i)=>i)).join()){
+      order.push(order.shift());
+    }
+    return order;
+  });
+  try{sessionStorage.setItem(orderKey,JSON.stringify(orders))}catch{}
+}
+shuffleAnswers();
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){shuffleAnswers();render()}
+});
 function save(){try{localStorage.setItem(key,JSON.stringify(state));$('saving').textContent='Đã lưu tiến độ trên trình duyệt này'}catch{$('saving').textContent='Trình duyệt đang chặn lưu tiến độ'}}
 function button(text,fn,cls=''){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b}
 function go(i){state.at=i;state.done=false;render();if(innerWidth<761)window.scrollTo(0,0)}
@@ -45,18 +68,18 @@ p.dataset.tag=q.test+q.read[0];p.replaceChildren();q.read.forEach((s,i)=>{let el
 $('label').textContent='ĐỀ '+q.test+'  /  CÂU '+q.num;
 $('position').textContent=(at+1)+' / '+total;
 $('question').textContent=q.q;$('choices').replaceChildren();
-q.a.forEach((a,i)=>{let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[i];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
+orders[id].forEach((i,slot)=>{const a=q.a[i];let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[slot];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
 $('feedback').className=pick==null?'':pick===q.key?'yes':'no';
-$('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+letters[q.key]+'.';
+$('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+letters[orders[id].indexOf(q.key)]+'.';
 $('prev').disabled=at===0;$('prev').onclick=()=>go(at-1);
 $('next').textContent=complete&&at===total-1?'Xem kết quả':at===total-1?'Câu chưa làm →':'Tiếp theo →';
 $('next').onclick=()=>{if(complete&&at===total-1){state.done=true;render()}else go(at===total-1?ids.findIndex(x=>!(x in answers)):at+1)};
 $('grid').replaceChildren();ids.forEach((x,i)=>{let b=button(i+1,()=>{$('grid').parentElement.open=false;go(i);window.scrollTo(0,0)},(x in answers?answers[x]===all[x].key?'yes':'no':'')+(at===i&&!done?' current':''));b.title='Đề '+all[x].test+' · Câu '+all[x].num;$('grid').append(b)});
 $('grade').textContent=right+' / '+total;
 $('report').textContent='Bạn trả lời đúng '+Math.round(right/total*100)+'% số câu.';$('wrong').hidden=!bad.length;
-$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};go(0)};
+$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleAnswers();go(0)};
 $('review').onclick=()=>go(0);save()}
-$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};go(0)}};
-document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(n);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
+$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};shuffleAnswers();go(0)}};
+document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(orders[state.ids[state.at]][n]);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
 render()
 </script></html>

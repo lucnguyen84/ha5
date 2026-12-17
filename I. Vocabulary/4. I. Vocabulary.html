@@ -27,6 +27,29 @@
 const all=[{"test": 4, "num": 1, "q": "To save energy, it is necessary for all of us to _______ computers and lights before we leave the office.", "a": ["put off", "turn off", "go off", "take off"], "key": 1, "read": null}, {"test": 4, "num": 2, "q": "I was late for the meeting this morning because my alarm didn’t _______.", "a": ["go into", "go over", "go off", "go through"], "key": 2, "read": null}, {"test": 4, "num": 3, "q": "Our neighbor asked us to _______ his dog while he was on business.", "a": ["look after", "look up", "look into", "look down"], "key": 0, "read": null}, {"test": 4, "num": 4, "q": "Unused items should be neatly organized before being _______ to charity.", "a": ["donated", "thrown", "picked", "sorted"], "key": 0, "read": null}, {"test": 4, "num": 5, "q": "The team is trying to discover a/an _______ to this problem once and for all.", "a": ["solution", "method", "approach", "technique"], "key": 0, "read": null}, {"test": 4, "num": 6, "q": "The meal looks delicious, but it requires a great deal of _______ before you can start cooking.", "a": ["arrangement", "planning", "organization", "preparation"], "key": 3, "read": null}, {"test": 4, "num": 7, "q": "By limiting face-to-face interaction and making it harder to focus, online education has many _______ that educators need to address.", "a": ["advantages", "problems", "disadvantages", "issues"], "key": 2, "read": null}, {"test": 4, "num": 8, "q": "He’s confident enough to _______ his notes only a day prior to the examination.", "a": ["solve", "revise", "concentrate", "focus"], "key": 1, "read": null}, {"test": 4, "num": 9, "q": "Many students find that visiting a nearby _______ with plenty of English materials helps them read more fluently.", "a": ["public library", "lecture room", "residential hall", "sports centre"], "key": 0, "read": null}, {"test": 4, "num": 10, "q": "Listening to English podcasts daily can improve your language skills and _______ your understanding of the world.", "a": ["enlarge", "broaden", "lengthen", "extend"], "key": 1, "read": null}, {"test": 4, "num": 11, "q": "I spent the whole weekend working on my group _______ for history class, which we have to submit by Monday.", "a": ["task", "assignment", "duty", "responsibility"], "key": 1, "read": null}, {"test": 4, "num": 12, "q": "Before reaching any major conclusion, a manager thoughtfully _______ every possible alternative and selects the one that _______ the most sense.", "a": ["consider / makes", "consider / brings", "choose / makes", "choose / brings"], "key": 0, "read": null}, {"test": 4, "num": 13, "q": "Before making any big decision, I always list the _______ and drawbacks to weigh both sides carefully.", "a": ["disadvantages", "benefits", "consequences", "weaknesses"], "key": 1, "read": null}, {"test": 4, "num": 14, "q": "A good leader always takes time to _______ to various perspectives before deciding on a plan.", "a": ["belong", "contribute", "listen", "refer"], "key": 2, "read": null}, {"test": 4, "num": 15, "q": "I’m running low on fuel. Do you know if there’s a _______ near here?", "a": ["petrol station", "railway station", "bus station", "police station"], "key": 0, "read": null}, {"test": 4, "num": 16, "q": "After seeing the doctor and getting a prescription, I stopped by the _______ to buy medicine.", "a": ["pharmacy", "bakery", "grocery", "supermarket"], "key": 0, "read": null}, {"test": 4, "num": 17, "q": "I’m terrible at remembering where countries are located - my knowledge of _______ is really poor.", "a": ["history", "geography", "literature", "biology"], "key": 1, "read": null}, {"test": 4, "num": 18, "q": "When we try to _______ a decision, we sometimes go for the simplest solution instead of the best one.", "a": ["reach", "come", "consider", "focus"], "key": 0, "read": null}, {"test": 4, "num": 19, "q": "He can’t start his new job abroad until he receives a work _______.", "a": ["permit", "permission", "allowance", "license"], "key": 0, "read": null}, {"test": 4, "num": 20, "q": "If you want to stay fit and strong, make sure you do _______ exercise and eat healthy meals.", "a": ["Ordinary", "regular", "frequent", "occasional"], "key": 1, "read": null}], $=id=>document.getElementById(id), letters='ABCD',key='ha5-v1-4. I. Vocabulary';
 let state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+// Keep saved answers in source order. Only the displayed positions change.
+let orders=[];
+function shuffleAnswers(){
+  const orderKey=key+'-order';
+  let previous=orders;
+  try{previous=JSON.parse(sessionStorage.getItem(orderKey)) || orders}catch{}
+  orders=all.map((q,id)=>{
+    const order=q.a.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    if(order.join() === (previous?.[id] ?? q.a.map((_,i)=>i)).join()){
+      order.push(order.shift());
+    }
+    return order;
+  });
+  try{sessionStorage.setItem(orderKey,JSON.stringify(orders))}catch{}
+}
+shuffleAnswers();
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){shuffleAnswers();render()}
+});
 function save(){try{localStorage.setItem(key,JSON.stringify(state));$('saving').textContent='Đã lưu tiến độ trên trình duyệt này'}catch{$('saving').textContent='Trình duyệt đang chặn lưu tiến độ'}}
 function button(text,fn,cls=''){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b}
 function go(i){state.at=i;state.done=false;render();if(innerWidth<761)window.scrollTo(0,0)}
@@ -45,18 +68,18 @@ p.dataset.tag=q.test+q.read[0];p.replaceChildren();q.read.forEach((s,i)=>{let el
 $('label').textContent='ĐỀ '+q.test+'  /  CÂU '+q.num;
 $('position').textContent=(at+1)+' / '+total;
 $('question').textContent=q.q;$('choices').replaceChildren();
-q.a.forEach((a,i)=>{let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[i];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
+orders[id].forEach((i,slot)=>{const a=q.a[i];let b=button('',()=>choose(i),pick==null?'':i===q.key?'yes':i===pick?'no':'');let badge=document.createElement('i');badge.textContent=letters[slot];b.append(badge,document.createTextNode(a));b.disabled=pick!=null;$('choices').append(b)});
 $('feedback').className=pick==null?'':pick===q.key?'yes':'no';
-$('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+letters[q.key]+'.';
+$('feedback').textContent=pick==null?'':pick===q.key?'✓ Chính xác!':'✕ Chưa đúng. Đáp án đúng là '+letters[orders[id].indexOf(q.key)]+'.';
 $('prev').disabled=at===0;$('prev').onclick=()=>go(at-1);
 $('next').textContent=complete&&at===total-1?'Xem kết quả':at===total-1?'Câu chưa làm →':'Tiếp theo →';
 $('next').onclick=()=>{if(complete&&at===total-1){state.done=true;render()}else go(at===total-1?ids.findIndex(x=>!(x in answers)):at+1)};
 $('grid').replaceChildren();ids.forEach((x,i)=>{let b=button(i+1,()=>{$('grid').parentElement.open=false;go(i);window.scrollTo(0,0)},(x in answers?answers[x]===all[x].key?'yes':'no':'')+(at===i&&!done?' current':''));b.title='Đề '+all[x].test+' · Câu '+all[x].num;$('grid').append(b)});
 $('grade').textContent=right+' / '+total;
 $('report').textContent='Bạn trả lời đúng '+Math.round(right/total*100)+'% số câu.';$('wrong').hidden=!bad.length;
-$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};go(0)};
+$('wrong').onclick=()=>{state={ids:bad,answers:{},at:0,done:false,retry:true};shuffleAnswers();go(0)};
 $('review').onclick=()=>go(0);save()}
-$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};go(0)}};
-document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(n);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
+$('reset').onclick=()=>{if(confirm('Xóa tiến độ của bài này và làm lại toàn bộ?')){state={ids:all.map((_,i)=>i),answers:{},at:0,done:false,retry:false};shuffleAnswers();go(0)}};
+document.onkeydown=e=>{if(e.target.closest("a")&&e.key==="Enter")return;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||state.done)return;let n=letters.indexOf(e.key.toUpperCase());if(n>=0)choose(orders[state.ids[state.at]][n]);if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
 render()
 </script></html>
